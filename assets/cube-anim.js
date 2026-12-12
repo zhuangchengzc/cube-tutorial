@@ -1303,11 +1303,10 @@
       startCubies = applyMovesCubies(startCubies, [plan.rot]);
     }
 
-    // 只播层转（过滤任何整块旋转）
     const script = (plan.script || []).filter(function (step) {
       if (!step || !step.move) return false;
+      if (isWholeCubeToken(step.move)) return !faceFront && step.reorient === true;
       if (step.reorient) return false;
-      if (isWholeCubeToken(step.move)) return false;
       return true;
     });
 
@@ -1318,18 +1317,18 @@
       const mv = step.move ? parseMove(step.move) : null;
       if (mv) cur = applyMotion(cur, mv);
       frames.push({
-        text: step.text || '',
+        caption: step.caption || step.move,
         move: step.move || '',
         cubies: cloneCubies(cur),
         faces: facesFromCubies(cur),
         turn: mv,
-        reorient: false,
+        reorient: !!step.reorient,
         silent: false
       });
     });
 
     const startFaces = facesFromCubies(startCubies);
-    const orientNote = plan.rot
+    const orientNote = script.some(step => step.caption || step.reorient) ? '' : plan.rot
       ? '关键块已转到正面并固定朝向，下面只演示层转。'
       : '朝向已固定，下面只演示层转。';
 
@@ -1413,7 +1412,7 @@
       const step = frames[idx];
       paint(step.faces, { move: step.move || '' });
       const label = '步骤 ' + (idx + 1) + '/' + total;
-      setStepCaption(label, step.move || '');
+      setStepCaption(label, step.caption);
       updateButtons();
     }
 
@@ -1431,13 +1430,13 @@
     function animateMove(beforeFaces, turn, afterFaces, meta, done) {
       if (!turn || meta.silent) {
         paint(afterFaces, { move: meta.silent ? '' : (meta.move || '') });
-        setStepCaption(meta.label, meta.move || '');
+        setStepCaption(meta.label, meta.caption);
         timer = setTimeout(done, meta.silent ? 16 : settleDelay);
         return;
       }
       const dur = meta.reorient ? Math.max(turnDuration * 1.5, 800) : turnDuration;
       const t0 = performance.now();
-      setStepCaption(meta.label, meta.move || '');
+      setStepCaption(meta.label, meta.caption);
       function frame(now) {
         if (stopped) return;
         const p = Math.min(1, (now - t0) / dur);
@@ -1473,7 +1472,8 @@
       stopped = false;
       animateMove(before, step.turn, step.faces, {
         move: step.move,
-        text: step.text || ('执行 ' + (step.move || '')),
+        caption: step.caption,
+        reorient: step.reorient,
         label: label,
         silent: !!step.silent
       }, function () {

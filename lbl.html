@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>层先法 · 三阶魔方入门教程</title>
 <link rel="stylesheet" href="assets/style.css?v=20260717e">
+<style>
+  .algo-card .moves { display: block; align-content: center; }
+  .algo-card .tag, .algo-card .demo-intro { display: block; max-height: none; }
+  .algo-card .demo-caption { white-space: normal; max-height: none; min-height: 2.8em; }
+</style>
 </head>
 <body>
 <nav class="nav">
@@ -31,7 +36,8 @@
   <div class="callout">
     <strong>约定：</strong> 白底黄顶（白=D，黄=U）。先把白色中心朝下，绿色中心朝自己。
     记号：<code>R L U D F B</code>，<code>'</code>=逆时针，<code>2</code>=180°。
-    每张卡都有<strong>3D 示意图</strong>（与演示就绪态一致）与 <strong>▶ 演示</strong> 按钮（点开播放转层动画）。
+    <br><strong>U</strong> 只转顶层；<strong>y</strong> 是从上往下看顺时针转动整个魔方，右面转到前面，白底不变。换握后按新的正面读公式。
+    <br>卡片显示本例的完整走法，换行区分阶段。黑色表示暂时忽略的块。点击「演示」可逐步查看。
   </div>
 
   <!-- 总览 -->
@@ -76,10 +82,10 @@
     按<strong>白棱所在层</strong>分情形：
   </p>
   <ul class="lead">
-    <li>优先处理已在底层、只需转底面就能对齐的白棱。</li>
-    <li>顶层白棱：先 <code>U</code> 把侧色对准目标中心列，再下插。</li>
-    <li>中层白棱：先转到顶层，再按顶层情形做。</li>
-    <li>底层方向错 / 位置错：先翻出到顶层，再重新归位。</li>
+    <li>顶层白朝上：转顶层让侧色对准中心，再转该面 180°。</li>
+    <li>顶层白朝侧面：看朝上的颜色。将该色中心放右边，转顶层使白色朝前，再用第二张卡的三步。</li>
+    <li>中层：若能直接转入目标位且不挤走已对的白棱，就直接转；否则先移到顶层，转开目标棱后复原被抬起的面。</li>
+    <li>底层：错位或翻转时，把所在面转 180° 取出，再按顶层情况插入。每次检查已完成的白棱是否仍与中心对齐。</li>
   </ul>
   <div class="algo-grid" id="step1-grid"></div>
 
@@ -105,41 +111,40 @@
   <!-- STEP 4 -->
   <h2 class="section">④ 顶面黄十字</h2>
   <p class="lead">
-    只关心顶面黄色棱是否朝上，先不管角、也不管位置。
-    常见形状：<strong>点 → 折线(L) → 一字 → 十字</strong>。万能公式只有一条，关键是<strong>放对朝向再做</strong>：
+    保留前两层，隐藏顶角。只看四条顶棱的黄贴纸：0 条是点，2 条是折线或一字，4 条即完成。
+    每轮都用 <code>F R U R' U' F'</code>。先用 U、U' 或 U2 把折线摆成左＋后，或把一字摆成左右横线。点状可直接开始。
   </p>
   <div class="algo-grid" id="step4-grid"></div>
 
   <!-- STEP 5 -->
   <h2 class="section">⑤ 顶面全黄（角朝向）</h2>
   <p class="lead">
-    十字做好后，把四个黄角都翻成朝上。入门只记一条「小鱼」公式即可通杀：
-    保持魔方整体朝向不变，只转顶面把<strong>鱼头（唯一朝上的黄角）放在左前</strong>再做；
-    做完再检查，不够就再转 <code>U</code> 找鱼头继续做。
+    只记小鱼公式 <code>R U R' U R U2 R'</code>。先数朝上的黄角，再转顶层匹配下图。卡片按<strong>左前 → 右前 → 右后 → 左后</strong>列出四个角的黄贴纸朝向，不用匹配侧面颜色。
+    <br>例如「上、前、右、后」表示左前角黄朝上，右前角黄朝前，右后角黄朝右，左后角黄朝后。按匹配卡片做完整套动作，轮次之间只做标出的调整。
+    4 个朝上就跳过。前两层正确的正常魔方不会恰有 3 个黄角朝上。
   </p>
   <div class="algo-grid" id="step5-grid"></div>
 
   <!-- STEP 6 -->
   <h2 class="section">⑥ 顶层角块位置</h2>
   <p class="lead">
-    顶面已全黄，但角的位置可能不对。先转 <code>U</code> 让尽量多的角归位（侧色对齐中心），再判断：
+    顶面全黄后，只看角的两个侧色是否都对准中心，暂时忽略棱。角循环公式 <code>R' F R' B2 R F' R' B2 R2</code> 固定左前角，轮换另外三个角。
   </p>
   <ul class="lead">
-    <li><strong>4 个都对</strong>：跳过本步。</li>
-    <li><strong>恰好 1 个对</strong>：把正确角放在<strong>左前</strong>，做角交换公式；不对再做一次。</li>
-    <li><strong>0 个对 / 只有对角对</strong>：任意朝向做一遍 → 会出现 1 个正确角，再按上面做。</li>
+    <li>从当前顶层开始，每次转 U 检查一个位置，最多看四个。遇到 4 个对就完成，遇到 1 个对就停。不要停在 2 个对。</li>
+    <li><strong>恰好 1 个对：</strong>整体换握，让正确角在左前。做一次角循环，若未完成，保持握法再做一次。</li>
+    <li><strong>四个位置都不符合：</strong>转顶层到两个对角正确，做一次角循环，再重新找 1 个或 4 个正确的位置。卡片中的 U 仅适用于对应示例。</li>
   </ul>
   <div class="algo-grid" id="step6-grid"></div>
 
   <!-- STEP 7 -->
   <h2 class="section">⑦ 顶层棱块位置（完成）</h2>
   <p class="lead">
-    角都对了，只剩顶层四条黄棱可能转错。先转 <code>U</code> 让尽量多的棱归位，再做：
+    四角已归位，<strong>摆位时不要单独转 U</strong>。只用整体换握。公式内的 U 要照做：<code>F2 U R' L F2 R L' U F2</code>。
   </p>
   <ul class="lead">
-    <li>把<strong>已经对好</strong>的那条棱放在<strong>后面</strong>。</li>
-    <li>做棱交换公式；若方向反了，再做一遍即可。</li>
-    <li>若 0 条对：先随便做一遍，再重新观察。</li>
+    <li>4 条都对就完成。只有 1 条对时，把它放在后面；前棱要去左边或右边，分别按对应示例做。</li>
+    <li>0 条对时，先做一次棱循环，再整体换握把正确棱放在后面。观察前棱去向，不要照搬另一个姿势的换握方向。</li>
   </ul>
   <div class="algo-grid" id="step7-grid"></div>
 
@@ -155,7 +160,7 @@
 
 <div class="footer">魔方教程 · 层先法（Layer by Layer）入门</div>
 <script src="assets/cube.js?v=20260715y"></script>
-<script src="assets/cube-anim.js?v=20260717e"></script>
+<script src="assets/cube-anim.js?v=20261212"></script>
 <script src="assets/ui.js?v=20260717b"></script>
 <script>
 (function () {
@@ -165,64 +170,8 @@
   const R = CubeViz.CUBE.R;
   const O = CubeViz.CUBE.L;
   const B = CubeViz.CUBE.B;
-  const X = CubeViz.CUBE.x;
-
-  function card(grid, name, tag, moves, demoOpts, extraTagHtml) {
-    const opts = demoOpts || {};
-    const snap = CubeAnim.renderTeachingSnap(Object.assign({ moves: moves }, opts));
-    const c = document.createElement('div');
-    c.className = 'algo-card';
-    c.innerHTML =
-      `<div class="card-cube-snap">${snap}</div>` +
-      `<div class="name">${name}</div>` +
-      `<div class="tag">${tag || ''}</div>` +
-      (extraTagHtml || '') +
-      `<div class="moves">${CubeViz.fmtMoves(moves)}</div>`;
-    CubeUI.attachCopy(c, moves);
-    CubeUI.attachDemo(c, moves, opts);
-    grid.appendChild(c);
-    return c;
-  }
-
-  function customDemo(startMoves, script, extra) {
-    const tokens = CubeAnim.tokenizeMoves(startMoves);
-    const scriptArr = script || tokens.map((mv, i) => ({
-      move: mv,
-      text: i === tokens.length - 1 ? `执行 ${mv}，完成。` : `执行 ${mv}`
-    }));
-    return Object.assign({
-      start: CubeAnim.fromMoves(startMoves),
-      script: scriptArr,
-      faceFront: false
-    }, extra || {});
-  }
-
-  // ---------- ① 白十字 ----------
-  const g1 = document.getElementById('step1-grid');
-  card(g1, '顶层 · 白朝上', 'U 对准目标列后，直接 180° 下插', 'R2',
-    Object.assign({ cross: true, intro: '彩色=四条白棱。顶层白棱白朝上 → R2 下插。' },
-      customDemo('R2', [{ move: 'R2', text: 'R2 把白棱直接翻到底层正确位置。' }])));
-  card(g1, '顶层 · 白朝侧面', '对准后用「小三步」翻正下插（以右前为例）', "F R' F'",
-    Object.assign({ cross: true, intro: "彩色=四条白棱。顶层白棱白朝侧面 → F R' F'。" },
-      customDemo("F R F'", [
-        { move: 'F', text: 'F 抬起前层。' },
-        { move: "R'", text: "R' 把白棱翻正送入底槽。" },
-        { move: "F'", text: "F' 复位前层。" }
-      ])));
-  card(g1, '中层白棱', '一转即可送回底层（以 F 层为例）', 'F',
-    Object.assign({ cross: true, intro: '彩色=四条白棱。白棱在中层 → F 送回底。' },
-      customDemo("F'", [{ move: 'F', text: '转 F，中层白棱回到底层。' }])));
-  card(g1, '底层错位 / 方向反', '先翻出到顶层，再按顶层情形重做', 'R2 U2 R2',
-    Object.assign({ cross: true, intro: '彩色=四条白棱。底层白棱错位 → 翻出再下插。' },
-      customDemo('R2 U2 R2', [
-        { move: 'R2', text: 'R2 把错误底棱翻到顶层。' },
-        { move: 'U2', text: 'U2 转到正确目标列。' },
-        { move: 'R2', text: 'R2 下插归位。' }
-      ])));
-
-  // ---------- ② 白角 ----------
-  const g2 = document.getElementById('step2-grid');
   const crossIds = Array.from(CubeAnim.pickCrossFocusIds(CubeAnim.solvedCubies()));
+
   function pieceId(...colors) {
     return colors.sort().join('|');
   }
@@ -230,13 +179,39 @@
   function lesson(grid, name, intro, focusIds, phases) {
     const moves = phases.map(([sequence]) => sequence).join(' ');
     const script = phases.flatMap(([sequence, label]) =>
-      CubeAnim.tokenizeMoves(sequence).map(move => ({ move, text: label + '：' + move })));
-    card(grid, name, intro, moves, {
-      start: CubeAnim.fromMoves(CubeAnim.reverseMoves(moves)),
+      CubeAnim.tokenizeMoves(sequence).map(move => ({
+        move, caption: label + '：' + move, reorient: move.startsWith('y')
+      })));
+    const grip = script.filter(step => step.reorient).map(step => step.move);
+    const opts = {
+      start: CubeAnim.fromMoves(grip.concat(CubeAnim.reverseMoves(moves))),
       script, focusIds, intro, faceFront: false
-    });
+    };
+    const card = document.createElement('div');
+    card.className = 'algo-card';
+    card.innerHTML =
+      '<div class="card-cube-snap">' + CubeAnim.renderTeachingSnap(opts) + '</div>' +
+      '<div class="name">' + name + '</div>' +
+      '<div class="tag">' + intro + '</div>' +
+      '<div class="moves">' + phases.map(([sequence]) => CubeViz.fmtMoves(sequence)).join('<br>') + '</div>';
+    CubeUI.attachCopy(card, moves);
+    CubeUI.attachDemo(card, moves, opts);
+    grid.appendChild(card);
   }
 
+  const g1 = document.getElementById('step1-grid');
+  const flipInsert = ["F R' F'", '翻正白红棱'];
+  lesson(g1, '顶层 · 白朝上', '红色已对准右侧红心，直接下插。', crossIds,
+    [['R2', '白红棱下插']]);
+  lesson(g1, '顶层 · 白朝侧面', '白朝前、红朝上，目标在右下。', crossIds, [flipInsert]);
+  lesson(g1, '中层 · 直接归位', '白绿棱在前右，前下槽未完成，可直接转入。', crossIds,
+    [['F', '白绿棱归位']]);
+  lesson(g1, '底层 · 错槽', '白红棱在前下。取出时白绿棱正好归位，再对齐红心。', crossIds,
+    [['F2', '取出白红棱'], ["U'", '对齐红心'], ['R2', '下插']]);
+  lesson(g1, '底层 · 翻转', '白红棱在右下但白朝右。取出后转到前上，再翻正。', crossIds,
+    [['R2', '取出白红棱'], ['U', '白色转到前面'], flipInsert]);
+
+  const g2 = document.getElementById('step2-grid');
   const rightHand = "R U R' U'";
   const rightCorner = crossIds.concat(pieceId(W, G, R));
   lesson(g2, '右手法 · 白朝右', '白绿红角在右前上方，做一次右手法。', rightCorner,
@@ -261,97 +236,50 @@
     [[rightInsert, '取出绿红棱'], ['U2', '对齐绿色中心'], [rightInsert, '重新右插']]);
 
   // ---------- ④ 黄十字 ----------
-  const ycross = "F R U R' U' F'";
-  const ycrossOne = CubeAnim.demoFromAlgo(ycross);
-  // 真·点状：不能用「公式×3 的逆」——那会变成 EO=4 的十字错位。
-  // 正确构造：一字（公式逆）→ 错 AUF（U）→ 再做一遍公式 → 0 条黄棱朝上。
-  const ycrossDotStart = CubeAnim.fromMoves(
-    CubeAnim.reverseMoves(ycross).concat(['U']).concat(CubeAnim.tokenizeMoves(ycross)).join(' ')
-  );
-  // L 折线（两臂朝后+左 = UB+UL）：公式做两遍的逆
-  const ycrossL = CubeAnim.demoFromAlgo([ycross, ycross].join(' '));
   const g4 = document.getElementById('step4-grid');
-  card(g4, '黄十字公式（万能）', '点 / L / 一字 都用这一条', ycross,
-    {
-      oll: true, faceFront: false,
-      intro: "彩色=顶层黄块。一字 → 十字：F R U R' U' F'。",
-      start: ycrossOne.start, script: ycrossOne.script
-    },
-    `<div class="note">
-      · <strong>点</strong>（只有中心黄）：随便朝向做 1 次 → 变 L<br>
-      · <strong>L 折线</strong>：把 L 放在左后（┐ 形状，两臂朝后+左）再做 → 变一字<br>
-      · <strong>一字</strong>：横条左右横放再做 → 变十字<br>
-      · 已是十字：跳过本步
-    </div>`);
-  card(g4, 'L 放位口诀', '把折线看成「九点钟的指针」——两臂指向后与左', ycross,
-    {
-      oll: true, faceFront: false,
-      intro: '彩色=顶层黄块。L 放好后做一遍 → 变一字。',
-      start: ycrossL.start, script: ycrossOne.script
-    });
-  card(g4, '点 → L（演示）', '顶面只有中心黄，做一遍万能公式变 L', ycross,
-    {
-      oll: true, faceFront: false,
-      intro: "彩色=顶层黄块。点状 → 做一遍 F R U R' U' F' 变 L。",
-      start: ycrossDotStart, script: ycrossOne.script
-    });
+  const lowerLayers = firstLayer.concat(pieceId(G, R), pieceId(G, O), pieceId(B, R), pieceId(B, O));
+  const withEdges = lowerLayers.concat(pieceId(Y, G), pieceId(Y, R), pieceId(Y, B), pieceId(Y, O));
+  const fullCube = withEdges.concat(pieceId(Y, G, R), pieceId(Y, G, O), pieceId(Y, B, R), pieceId(Y, B, O));
+  const yellowCross = "F R U R' U' F'";
+  const line = [yellowCross, '横线变十字'];
+  const elbow = [yellowCross, '折线变横线'];
+  lesson(g4, '点 → 折线 → 横线 → 十字', '第一轮得到前＋右，用 U2 转到左＋后。', withEdges,
+    [[yellowCross, '点变折线'], ['U2', '折线转到左后'], elbow, line]);
+  lesson(g4, '折线 → 横线 → 十字', '两臂指左和后，连续做两轮。', withEdges, [elbow, line]);
+  lesson(g4, '横线 → 十字', '黄棱在左和右，做一轮。', withEdges, [line]);
 
-  // ---------- ⑤ 顶面全黄 / 小鱼通杀 ----------
-  const sune = "R U R' U R U2 R'";
-  const suneOne = CubeAnim.demoFromAlgo(sune);
-  const suneZero = CubeAnim.demoFromAlgo([sune, sune].join(' '));
-  const suneTwo = CubeAnim.demoFromAlgo([sune, sune, sune].join(' '));
   const g5 = document.getElementById('step5-grid');
-  card(g5, '小鱼公式', '1 个黄角朝上：鱼头（黄角）放左前，做一遍', sune,
-    {
-      oll: true, faceFront: false,
-      intro: '彩色=顶层黄块。小鱼：鱼头在左前，做一遍把其余黄角翻正。',
-      start: suneOne.start, script: suneOne.script
-    });
-  card(g5, '0 个黄角朝上', '先随便做一遍小鱼 → 会出现 1 个黄角，再按小鱼继续', sune,
-    {
-      oll: true, faceFront: false,
-      intro: '彩色=顶层黄块。0 角朝上时先做一遍小鱼 → 变 1 个鱼头。',
-      start: suneZero.start, script: suneOne.script
-    });
-  card(g5, '2 个黄角朝上', '先做一遍小鱼（任意朝向）→ 变成 1 个或 0 个，再按上面继续', sune,
-    {
-      oll: true, faceFront: false,
-      intro: '彩色=顶层黄块。2 角朝上时先做一遍小鱼。',
-      start: suneTwo.start, script: suneOne.script
-    });
-  card(g5, '3 个黄角朝上？', '不可能。若看到 3 个，说明黄十字还没做好，请回到第 ④ 步', sune,
-    {
-      oll: true, faceFront: false,
-      intro: '彩色=顶层黄块。3 角朝上说明十字未完成。',
-      start: suneOne.start, script: suneOne.script
-    });
+  const fish = ["R U R' U R U2 R'", '小鱼'];
+  const top = ['U', '转顶层'];
+  const back = ["U'", '逆转顶层'];
+  const half = ['U2', '顶层转半圈'];
+  lesson(g5, '0 角 · 两侧各一对', '左、右、右、左', fullCube, [fish, fish]);
+  lesson(g5, '0 角 · 后侧一对', '左、右、后、后', fullCube, [fish, top, fish]);
+  lesson(g5, '1 角 · 小鱼', '上、前、右、后', fullCube, [fish]);
+  lesson(g5, '1 角 · 反小鱼', '上、右、后、左', fullCube, [fish, half, fish]);
+  lesson(g5, '2 角 · 对角朝上', '左、上、后、上', fullCube, [fish, fish, fish]);
+  lesson(g5, '2 角 · 同向侧贴', '左、上、上、左', fullCube, [fish, top, fish, back, fish]);
+  lesson(g5, '2 角 · 相反侧贴', '前、上、上、后', fullCube, [fish, top, fish, half, fish]);
 
-  // ---------- ⑥ 顶角位置 ----------
-  // 保向三角循环：固定左前角（UFL），循环另外三个；顶面保持全黄。
-  // 旧式 Niklas「U R U' L' U R' U' L」会拧角，做完顶面不再全黄，不适合本步。
-  const cornerAlg = "R' F R' B2 R F' R' B2 R2";
   const g6 = document.getElementById('step6-grid');
-  card(g6, '角交换公式', '正确角放左前；循环 / 交换另外的角', cornerAlg,
-    { pll: true, intro: '彩色=顶层块。角交换：正确角放左前，顶面保持全黄。' },
-    `<div class="note">
-      · 做完后检查：若角仍不对，再做 1–2 遍（公式阶为 3）<br>
-      · 0 个正确角时：任意朝向先做一遍，再找正确角
-    </div>`);
-  card(g6, '对角互换时', '两个对角对、另外两个对角也互换：任意朝向做一遍 → 变 1 个正确角', cornerAlg,
-    { pll: true, intro: '彩色=顶层块。对角互换时先做一遍角交换。' });
+  const corners = ["R' F R' B2 R F' R' B2 R2", '角循环'];
+  const rotate = ['y', '整体顺转'];
+  const rotateBack = ["y'", '整体逆转'];
+  lesson(g6, '1 角正确 · 一轮', '左前已对，右前角要去左后。', fullCube, [corners]);
+  lesson(g6, '1 角正确 · 两轮', '左前已对，右前角要去右后。', fullCube, [corners, corners]);
+  lesson(g6, '相邻两角正确', '前面两角对。U′ 后仅左后角对，整体逆转把它放到左前。', fullCube,
+    [back, rotateBack, corners]);
+  lesson(g6, '对角互换', '右前、左后正确。先循环一次，再转 U 找到正确的左前角。', fullCube,
+    [corners, top, corners]);
 
-  // ---------- ⑦ 顶棱位置 ----------
-  const edgeAlg = "F2 U R' L F2 R L' U F2";
   const g7 = document.getElementById('step7-grid');
-  card(g7, '棱交换公式', '已对好的棱放后面；交换其余三条', edgeAlg,
-    { pll: true, intro: '彩色=顶层块。棱交换：已对好的棱放后面。' },
-    `<div class="note">
-      · 做完若方向反了：再做一遍即可<br>
-      · 0 条对：随便做一遍，再重新观察
-    </div>`);
-  card(g7, '两条相对棱对换', '前后一对 + 左右一对同时错：先做一遍棱交换，再观察', edgeAlg,
-    { pll: true, intro: '彩色=顶层块。两对相对棱对换时，先做一遍棱交换。' });
+  const edges = ["F2 U R' L F2 R L' U F2", '棱循环'];
+  lesson(g7, 'Ub · 前棱去左', '后棱正确，前棱要去左边，做一轮。', fullCube, [edges]);
+  lesson(g7, 'Ua · 前棱去右', '后棱正确，前棱要去右边，保持握法做两轮。', fullCube, [edges, edges]);
+  lesson(g7, 'H · 相对两对互换', '前后互换、左右互换。第一轮后整体逆转，让正确棱在后。', fullCube,
+    [edges, rotateBack, edges]);
+  lesson(g7, 'Z · 相邻两对互换', '前左互换、后右互换。第一轮后整体顺转，让正确棱在后。', fullCube,
+    [edges, rotate, edges]);
 })();
 </script>
 </body>
