@@ -86,19 +86,19 @@
   <!-- STEP 2 -->
   <h2 class="section">② 白色角块（完成第一层）</h2>
   <p class="lead">
-    把四个带白的角块放到正确底角。标准流程：
-    ① 把目标白角转到「目标槽的正上方」（顶层）；
-    ② 看白色朝哪，选右手法 / 左手法，可重复直到归位。
+    白底黄顶，用角块的另外两色找对应的槽。若白角卡在底层，先把它取出，再转顶层到目标槽正上方。
+    彩色显示目标白角和白十字。每轮公式结束时，十字都会恢复。
+    <br>目标角在右前上方时，按白色朝向重复右手法：<strong>朝右 1 次、朝上 3 次、朝前 5 次</strong>。
   </p>
   <div class="algo-grid" id="step2-grid"></div>
 
   <!-- STEP 3 -->
   <h2 class="section">③ 中层棱块</h2>
   <p class="lead">
-    第一层完成后，把四条<strong>不含黄</strong>的棱块插入中层。
-    先在顶层找到没有黄色的棱，<code>U</code> 转到与其<strong>侧面色</strong>中心对齐（棱的侧面色朝前），
-    再判断往左插还是往右插。
-    示意图与演示就绪态相同：彩色=关键块（背面关键色略透明标出），黑色=其它块。
+    白底黄顶，彩色保留完整第一层和目标棱。按待还原棱的位置分两种情况：
+    <br><strong>在顶层：</strong>转顶层，让非黄棱的侧面色对齐同色中心，再把这一面朝前。看棱的顶面色对应左侧还是右侧中心，选择左插或右插。公式第一步已包含远离目标槽的转动。
+    <br><strong>在中层：</strong>无论进错槽还是在原槽翻转，都先对所在槽做一次插入，把棱顶出，再按顶层情况对齐、插入。
+    <br><strong>顶层只剩黄棱？</strong>若中层还没完成，找一条未归位的中层棱，按第二种情况处理。
   </p>
   <div class="algo-grid" id="step3-grid"></div>
 
@@ -222,41 +222,43 @@
 
   // ---------- ② 白角 ----------
   const g2 = document.getElementById('step2-grid');
-  card(g2, '右手法', '角在顶前右 → 插入右前底槽；可重复 1–5 次', "R U R' U'",
-    Object.assign({ maxFocus: 4, intro: '彩色=关键块。右手法把白角插入右前底槽（可重复）。' },
-      customDemo("U R U' R'", [
-        { move: 'R', text: 'R 抬起右层。' },
-        { move: 'U', text: 'U 把角送进槽上方。' },
-        { move: "R'", text: "R' 放下，角进入底槽。" },
-        { move: "U'", text: "U' 复位顶层（若角未对可再做一遍）。" }
-      ])));
-  card(g2, '左手法', '角在顶前左 → 插入左前底槽', "L' U' L U",
-    Object.assign({ maxFocus: 4, intro: '彩色=关键块。左手法把白角插入左前底槽。' },
-      customDemo("U' L' U L", [
-        { move: "L'", text: "L' 抬起左层。" },
-        { move: "U'", text: "U' 把角送进槽上方。" },
-        { move: 'L', text: 'L 放下，角进入底槽。' },
-        { move: 'U', text: 'U 复位顶层。' }
-      ])));
-  card(g2, '白朝前 / 白朝右（仍用右手法）', '白不一定朝上：重复右手法即可「拧正」', "R U R' U'",
-    Object.assign({ maxFocus: 4, intro: '彩色=关键块。重复右手法把白角拧正归位。' },
-      customDemo("U R U' R'", null)),
-    `<div class="note">· 白朝上：做 1 次通常到位<br>· 白朝前或朝右：再做 2–3 次会转到正确朝向</div>`);
-  card(g2, '角已在底层但朝向/位置错', '先用右手法把该角「顶」出到顶层，再按上面重插', "R U R' U'",
-    Object.assign({ maxFocus: 4, intro: '彩色=关键块。右手法把底层错角顶出到顶层。' },
-      customDemo("U R U' R'", null)));
+  const crossIds = Array.from(CubeAnim.pickCrossFocusIds(CubeAnim.solvedCubies()));
+  function pieceId(...colors) {
+    return colors.sort().join('|');
+  }
+
+  function lesson(grid, name, intro, focusIds, phases) {
+    const moves = phases.map(([sequence]) => sequence).join(' ');
+    const script = phases.flatMap(([sequence, label]) =>
+      CubeAnim.tokenizeMoves(sequence).map(move => ({ move, text: label + '：' + move })));
+    card(grid, name, intro, moves, {
+      start: CubeAnim.fromMoves(CubeAnim.reverseMoves(moves)),
+      script, focusIds, intro, faceFront: false
+    });
+  }
+
+  const rightHand = "R U R' U'";
+  const rightCorner = crossIds.concat(pieceId(W, G, R));
+  lesson(g2, '右手法 · 白朝右', '白绿红角在右前上方，做一次右手法。', rightCorner,
+    [[rightHand, '插入右前底槽']]);
+  lesson(g2, '左手法 · 白朝左', '白绿橙角在左前上方，做一次左手法。', crossIds.concat(pieceId(W, G, O)),
+    [["L' U' L U", '插入左前底槽']]);
+  lesson(g2, '顶层 · 白朝上', '保持握法不变，连续做三次右手法。', rightCorner,
+    [[rightHand, '第 1 次'], [rightHand, '第 2 次'], [rightHand, '第 3 次，归位']]);
+  lesson(g2, '底层 · 白角扭转', '本例白角在正确槽内但朝向错。取出后白朝右，再插入。', rightCorner,
+    [[rightHand, '取出白角'], [rightHand, '重新插入']]);
 
   // ---------- ③ 中层 ----------
-  const midIntro = '彩色=各中心 + 底白棱 + 目标槽底角 + 当前要插/取的中层棱；黑色=其它块。';
   const g3 = document.getElementById('step3-grid');
-  card(g3, '右插（棱要去前-右）', '顶棱侧面色朝前，目标在右侧', "U R U' R' U' F' U F",
-    { lblMid: true, intro: midIntro + '中层右插：绿朝前，插入右槽（底角绿红白）。' });
-  card(g3, '左插（棱要去前-左）', '顶棱侧面色朝前，目标在左侧', "U' L' U L U F U' F'",
-    { lblMid: true, intro: midIntro + '中层左插：绿朝前，插入左槽（底角绿橙白）。' });
-  card(g3, '中层棱方向错 / 在错误槽', '先对空槽做一次右插或左插，把错误棱「顶」到顶层，再重新插入', "U R U' R' U' F' U F",
-    { lblMid: true, intro: midIntro + '对错误中层槽做一次右插取出（看槽底角认位）。' });
-  card(g3, '顶层只剩黄棱？', '说明中层棱还卡在错误槽里——对任意错误中层槽做一次插入公式取出', "U R U' R' U' F' U F",
-    { lblMid: true, intro: midIntro + '对错误槽做一次插入公式取出卡住的棱。' });
+  const firstLayer = crossIds.concat(pieceId(W, G, R), pieceId(W, G, O), pieceId(W, B, R), pieceId(W, B, O));
+  const rightInsert = "U R U' R' U' F' U F";
+  const rightEdge = firstLayer.concat(pieceId(G, R));
+  lesson(g3, '顶层 · 右插', '绿朝前、红朝上，插入前右槽。', rightEdge,
+    [[rightInsert, '右插']]);
+  lesson(g3, '顶层 · 左插', '绿朝前、橙朝上，插入前左槽。', firstLayer.concat(pieceId(G, O)),
+    [["U' L' U L U F U' F'", '左插']]);
+  lesson(g3, '中层 · 取出再插入', '绿红棱在前右槽翻转。右插取出，本例转 U2 对齐绿色，再右插归位。', rightEdge,
+    [[rightInsert, '取出绿红棱'], ['U2', '对齐绿色中心'], [rightInsert, '重新右插']]);
 
   // ---------- ④ 黄十字 ----------
   const ycross = "F R U R' U' F'";
